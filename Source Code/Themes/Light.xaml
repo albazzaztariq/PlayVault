@@ -1,0 +1,96 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Light: modelled on UniShell's Light theme. White window, soft grey panels and title bar (#F0F0F0 / #E8E8E8), grey lines (#B0B0B0 / #BBBBBB),
+         near-black text (#1E1E1E) with grey secondary text (#666666), pale blue hover / selection (#E5F3FF / #CCE8FF with a #99C8EE edge), and a
+         blue accent (#4D90FE). Flat with small corners, the same shapes as Ambient. Every theme file defines exactly the same keys. -->
+
+    <sys:String x:Key="ThemeName">Light</sys:String>
+    <FontFamily x:Key="FontMain">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <sys:Double x:Key="FontSizeMain">12.5</sys:Double>
+    <sys:Boolean x:Key="UseBevel">False</sys:Boolean>
+    <FontWeight x:Key="ButtonWeight">SemiBold</FontWeight>
+    <!-- window frame: title text, back / forward / refresh buttons, minimize / maximize / close buttons -->
+    <FontFamily x:Key="TitleFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <sys:Double x:Key="TitleFontSize">12.5</sys:Double>
+    <FontWeight x:Key="TitleFontWeight">Bold</FontWeight>
+    <CornerRadius x:Key="NavCorner">7</CornerRadius>
+    <Visibility x:Key="NavOutlineVisibility">Visible</Visibility>
+    <Visibility x:Key="NavBevelVisibility">Collapsed</Visibility>
+    <sys:Double x:Key="CaptionBtnW">46</sys:Double>
+    <sys:Double x:Key="CaptionBtnH">32</sys:Double>
+    <Thickness x:Key="CaptionPad">0</Thickness>
+    <Thickness x:Key="CaptionCloseGap">0</Thickness>
+    <Visibility x:Key="CaptionFlatVisibility">Visible</Visibility>
+    <Visibility x:Key="CaptionBevelVisibility">Collapsed</Visibility>
+    <FontFamily x:Key="CaptionFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <sys:Double x:Key="CaptionFontSize">10</sys:Double>
+    <sys:String x:Key="CapMin">&#xE921;</sys:String>
+    <sys:String x:Key="CapMax">&#xE922;</sys:String>
+    <sys:String x:Key="CapRestore">&#xE923;</sys:String>
+    <sys:String x:Key="CapClose">&#xE8BB;</sys:String>
+    <!-- the question asked before a YouTube sync (it spends API credits) -->
+    <sys:String x:Key="SyncConfirmTitle">Sync YouTube</sys:String>
+    <sys:String x:Key="SyncConfirmText">Sync Playlists with YouTube? (This costs API credits)</sys:String>
+    <sys:String x:Key="ConfirmYes">Yes</sys:String>
+    <sys:String x:Key="ConfirmNo">No</sys:String>
+    <SolidColorBrush x:Key="ButtonLine" Color="#BBBBBB"/>
+    <Thickness x:Key="PressShift">0</Thickness>
+    <Visibility x:Key="DropdownArrowVisibility">Collapsed</Visibility>
+    <Visibility x:Key="SelectPrefixVisibility">Collapsed</Visibility>
+    <x:Null x:Key="TitleEffect"/>
+    <CornerRadius x:Key="CaptionCorner">0</CornerRadius>
+    <SolidColorBrush x:Key="CaptionBorder" Color="Transparent"/>
+    <Thickness x:Key="CaptionBorderThick">0</Thickness>
+    <SolidColorBrush x:Key="CaptionCloseBg" Color="Transparent"/>
+    <SolidColorBrush x:Key="CaptionCloseHoverBg" Color="#C42B1C"/>
+    <Thickness x:Key="CaptionBtnMargin">0</Thickness>
+    <sys:Double x:Key="Radius">3</sys:Double>
+    <x:Static x:Key="BtnLeft" Member="sys:String.Empty"/>
+    <x:Static x:Key="BtnRight" Member="sys:String.Empty"/>
+    <x:Static x:Key="TitlePrefix" Member="sys:String.Empty"/>
+
+    <!-- the soft tints that mark a row as hovered / picked / the open playlist: a dark tint on a light theme, a white one on the dark themes -->
+    <SolidColorBrush x:Key="RowHoverBg" Color="#1F000000"/>
+    <SolidColorBrush x:Key="RowPickedBg" Color="#33000000"/>
+    <SolidColorBrush x:Key="RowOpenBg" Color="#26000000"/>
+
+    <SolidColorBrush x:Key="WindowBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PanelBg" Color="#F5F5F5"/>
+    <SolidColorBrush x:Key="MenuBg" Color="#F2F2F2"/>
+    <SolidColorBrush x:Key="ButtonBg" Color="#E4E4E4"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#D0E8FF"/>
+    <SolidColorBrush x:Key="PinBg" Color="#E4E4E4"/>
+    <SolidColorBrush x:Key="PinHoverBg" Color="#D0E8FF"/>
+    <SolidColorBrush x:Key="PinFg" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="PinLine" Color="#BBBBBB"/>
+    <SolidColorBrush x:Key="FieldBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="FieldFg" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="Text" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="Muted" Color="#666666"/>
+    <SolidColorBrush x:Key="SelectionBg" Color="#CCE8FF"/>
+    <SolidColorBrush x:Key="SelectionFg" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="Accent" Color="#4D90FE"/>
+    <SolidColorBrush x:Key="TitleBg" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="TitleFg" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="CaptionBtnBg" Color="Transparent"/>
+    <SolidColorBrush x:Key="CaptionBtnFg" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="CaptionHoverBg" Color="#D9D9D9"/>
+    <SolidColorBrush x:Key="Line" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="Highlight" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="Light" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="Shadow" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="Dark" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="DesktopBg" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="ScrollTrack" Color="#F0F0F0"/>
+
+    <DrawingBrush x:Key="Backdrop" Stretch="UniformToFill" Viewbox="0,0,400,300" ViewboxUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing><GeometryDrawing.Brush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#E8E8E8" Offset="1"/></LinearGradientBrush>
+                </GeometryDrawing.Brush><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,400,300"/></GeometryDrawing.Geometry></GeometryDrawing>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+</ResourceDictionary>

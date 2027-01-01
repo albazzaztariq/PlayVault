@@ -1,0 +1,7 @@
+# build output
+App/
+Source Code/bin/
+Source Code/obj/
+*_wpftmp.csproj
+*.user
+.vs/

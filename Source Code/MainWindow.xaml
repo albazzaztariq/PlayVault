@@ -1,0 +1,300 @@
+<local:ThemedWindow x:Class="PlayVault.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PlayVault"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="PlayVault" Width="1400" Height="860" MinWidth="980" MinHeight="520" WindowStartupLocation="CenterScreen">
+
+    <local:ThemedWindow.Resources>
+        <!-- one line of the library: chevron (folders), icon, name, count, and at the right end a hamburger grip that appears on hover (drag it to reorder / move) -->
+        <DataTemplate DataType="{x:Type local:NodeRow}">
+            <Border x:Name="Row" Background="Transparent">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="{Binding Indent}">
+                        <TextBlock Text="{Binding Chevron}" Width="14" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Width="22" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Label}" FontWeight="{Binding Weight}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Suffix}" Margin="6,0,0,0" Opacity="0.65" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="Grip" Grid.Column="1" Tag="grip" Text="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Background="Transparent"
+                               Padding="8,3" Opacity="0" Cursor="{x:Static local:AppCursors.Grab}" VerticalAlignment="Center" Visibility="{Binding GripVisibility}" ToolTip="Drag to reorder, or onto a folder to move it in"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Opacity" Value="0.85"/></Trigger>
+                <DataTrigger Binding="{Binding OpenDim}" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource RowOpenBg}"/></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <!-- one video: the app icon, then the title and channel. Hovering lights the row and the icon up; a click plays it -->
+        <DataTemplate DataType="{x:Type local:VideoRow}">
+            <Border x:Name="Row" Background="Transparent" Padding="2,2" Cursor="Hand">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Image x:Name="Ico" Source="{x:Static local:ThemedWindow.AppIconSource}" Width="24" Height="24" Margin="2,0,9,0" Opacity="0.7"
+                           VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Opacity="{Binding Fade}">
+                        <TextBlock Text="{Binding TitleText}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding SubText}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <!-- hamburger grip, shown while the mouse is over the row: drag it to reorder the playlist (or onto a playlist on the left to move the video) -->
+                    <TextBlock x:Name="Grip" Grid.Column="2" Tag="grip" Text="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Background="Transparent"
+                               Padding="8,6" Opacity="0" Cursor="{x:Static local:AppCursors.Grab}" VerticalAlignment="Center" ToolTip="Drag to reorder"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <!-- dim light: under the mouse, or the row whose right-click menu is open, or rows picked together -->
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHoverBg}"/>
+                    <Setter TargetName="Ico" Property="Opacity" Value="1"/>
+                    <Setter TargetName="Grip" Property="Opacity" Value="0.85"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsMenuTarget}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowHoverBg}"/>
+                    <Setter TargetName="Ico" Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsPicked}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource RowPickedBg}"/>
+                    <Setter TargetName="Ico" Property="Opacity" Value="1"/>
+                </DataTrigger>
+                <!-- bright light: the video that is playing (last, so it wins over hover) -->
+                <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                    <Setter TargetName="Row" Property="TextElement.Foreground" Value="{DynamicResource SelectionFg}"/>
+                    <Setter TargetName="Ico" Property="Opacity" Value="1"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- video rows draw no "selected" look of their own: only playing / hover / menu target / multi-select light up -->
+        <Style x:Key="VideoItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem"><ContentPresenter HorizontalAlignment="Stretch"/></ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </local:ThemedWindow.Resources>
+
+    <Grid Margin="4">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- toolbar -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,4" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SyncBtn" Content="Sync YouTube" Click="OnSync"/>
+                <Button Content="Settings" Click="OnSettings"/>
+                <Button x:Name="ThemeBtn" local:Ui.IsDropdown="True" Content="Theme" Click="OnThemeMenu" Margin="0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <TextBox x:Name="SearchBox" Width="240" Margin="0,0,4,0" VerticalContentAlignment="Center" KeyDown="OnSearchKey"/>
+                <Button Content="Search Worktree" Click="OnSearch"/>
+            </StackPanel>
+            <!-- back / forward arrows, in the middle of the bar between "Add this video to..." and "Sync YouTube" -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <!-- outlined buttons with a line arrow (round ends) inside, drawn as shapes so they stay crisp at any size -->
+                <Button x:Name="BackBtn" Style="{StaticResource NavButton}" ToolTip="Back" AutomationProperties.Name="Back" Click="OnBack">
+                    <Path Data="M12.5,6 L1.5,6 M5.5,1.8 L1.5,6 L5.5,10.2" Width="14" Height="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Button>
+                <Button x:Name="FwdBtn" Style="{StaticResource NavButton}" ToolTip="Forward" AutomationProperties.Name="Forward" Click="OnForward">
+                    <Path Data="M1.5,6 L12.5,6 M8.5,1.8 L12.5,6 L8.5,10.2" Width="14" Height="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Button>
+                <Button x:Name="RefreshBtn" Style="{StaticResource NavButton}" ToolTip="Refresh the page" AutomationProperties.Name="Refresh" Click="OnReload">
+                    <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                </Button>
+                <Button x:Name="AddCurrentBtn" local:Ui.IsDropdown="True" Content="Add this video to..." Margin="12,0,0,0" IsEnabled="False" Click="OnAddCurrent" ToolTip="Add the video that is open in the browser to one of your playlists"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- library | videos | browser -->
+        <Grid Grid.Row="1" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LibraryCol" Width="260" MinWidth="170"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="350" MinWidth="220"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*" MinWidth="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- library tree: laid out like UniShell's worktree pane (a "Worktree" drop-down, the selector with "+" beside it, the tree, a bar at the
+                 bottom, and a "<" at the top right that folds the pane into a thin strip with a ">" that opens it again) -->
+            <Border x:Name="LibraryPanel" Grid.Column="0" Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                <Grid>
+                    <Button x:Name="LibraryOpenBtn" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0" Width="20" Height="24" Padding="0"
+                            Style="{StaticResource FlatButton}" Click="OnLibraryToggle" ToolTip="Show the worktree pane">
+                        <Path Data="M0,0 L5,6 L0,12" Width="6" Height="12" Stroke="{DynamicResource Text}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                    </Button>
+                    <Grid x:Name="LibraryContent">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{DynamicResource TitleBg}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="2">
+                            <StackPanel>
+                                <!-- (the right margin keeps the row clear of the "<" that folds the pane) -->
+                                <!-- one row while it fits; when the pane is dragged too narrow the buttons drop below the selector (see ArrangeLibraryHeader) -->
+                                <Grid x:Name="LibHeaderGrid" Margin="0,0,26,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <ComboBox x:Name="WorktreeSelector" Width="96" Margin="2" DisplayMemberPath="Name" SelectionChanged="OnWorktreeSelected"/>
+                                    <StackPanel x:Name="LibButtons" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <Button DockPanel.Dock="Left" Click="OnNewWorktreeClick" Width="28" Margin="0,2,2,2" Padding="0" ToolTip="New worktree">
+                                        <Path Data="M6,1 L6,11 M1,6 L11,6" Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Stroke="{DynamicResource Text}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Button>
+                                    <!-- new folder: a folder outline with a plus in it -->
+                                    <Button DockPanel.Dock="Left" Click="OnNewFolder" Width="28" Margin="0,2,2,2" Padding="0" ToolTip="New folder">
+                                        <Path Data="M1.5,2.5 L5.5,2.5 L7,4.2 L14.5,4.2 L14.5,13 L1.5,13 Z M8,6.6 L8,10.8 M5.9,8.7 L10.1,8.7" Width="16" Height="15" Stretch="None"
+                                              Stroke="{DynamicResource Text}" StrokeThickness="1.3" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Button>
+                                    <!-- new playlist: list lines with a plus -->
+                                    <Button DockPanel.Dock="Left" Click="OnNewPlaylist" Width="28" Margin="0,2,2,2" Padding="0" ToolTip="New playlist">
+                                        <Path Data="M1.5,3.5 L10.5,3.5 M1.5,7.5 L10.5,7.5 M1.5,11.5 L6.5,11.5 M12,8.6 L12,14 M9.3,11.3 L14.7,11.3" Width="16" Height="15" Stretch="None"
+                                              Stroke="{DynamicResource Text}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Button>
+                                    <!-- "...": Rename Worktree / Delete Worktree -->
+                                    <Button x:Name="WorktreeBtn" DockPanel.Dock="Left" Click="OnWorktreeMenu" Width="28" Margin="0,2,0,2" Padding="0" ToolTip="More: rename or delete this worktree">
+                                        <TextBlock Text="&#xE712;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text}"/>
+                                    </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <ListBox x:Name="LibraryList" Grid.Row="1" BorderThickness="0" AllowDrop="True" SelectionChanged="OnLibrarySelect"
+                                 PreviewMouseLeftButtonDown="OnLibraryMouseDown" PreviewMouseMove="OnLibraryMouseMove"
+                                 DragOver="OnLibraryDragOver" Drop="OnLibraryDrop">
+                            <ListBox.ContextMenu><ContextMenu Opened="OnLibraryMenuOpened"/></ListBox.ContextMenu>
+                        </ListBox>
+
+                        <Border Grid.Row="2" Background="{DynamicResource TitleBg}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+                            <Button x:Name="PinToWorktreeBtn" local:Ui.IsDropdown="True" Style="{StaticResource PinButton}" Content="Pin Playlist to Worktree" Click="OnPinToWorktree" Margin="4" Padding="4,2" FontSize="11" HorizontalAlignment="Stretch"/>
+                        </Border>
+
+                        <!-- "<" at the top right: fold the pane into a thin strip -->
+                        <Button x:Name="LibraryCloseBtn" Grid.RowSpan="3" Panel.ZIndex="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0" Width="22" Height="24" Padding="0"
+                                Style="{StaticResource FlatButton}" Click="OnLibraryToggle" ToolTip="Hide the worktree pane">
+                            <Path Data="M5,0 L0,6 L5,12" Width="6" Height="12" Stroke="{DynamicResource Text}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+
+            <!-- videos of the selected playlist -->
+            <Grid Grid.Column="2">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+              <!-- search results: they replace the playlist (title, videos, notes) while a search is open; clicking a result goes to it -->
+              <Grid x:Name="SearchPane" Grid.Row="1" Visibility="Collapsed">
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                  <StackPanel Margin="0,0,0,6">
+                      <TextBlock Text="Search" FontSize="15" FontWeight="Bold"/>
+                      <TextBlock x:Name="SearchSummary" Opacity="0.7" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
+                      <Button Content="Exit Search / Go Back" Click="OnExitSearch" HorizontalAlignment="Center" Margin="0" Padding="18,3"/>
+                  </StackPanel>
+                  <ListBox x:Name="SearchResults" Grid.Row="1" PreviewMouseLeftButtonUp="OnSearchResultClick">
+                      <ListBox.ItemTemplate>
+                          <DataTemplate>
+                              <Grid Margin="2,2">
+                                  <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                  <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                  <StackPanel Grid.Column="1">
+                                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                      <TextBlock Text="{Binding Sub}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                                  </StackPanel>
+                              </Grid>
+                          </DataTemplate>
+                      </ListBox.ItemTemplate>
+                  </ListBox>
+              </Grid>
+
+              <Grid x:Name="VideoPane" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="90"/><RowDefinition Height="6"/><RowDefinition x:Name="NotesRow" Height="190" MinHeight="90"/>
+                </Grid.RowDefinitions>
+                <!-- the name of the playlist being shown (not editable here: right-click a playlist in the library to rename it) -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,4">
+                    <TextBlock x:Name="PlaylistTitle" Text="No playlist selected" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="PlaylistInfo" Opacity="0.7" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <ListBox x:Name="VideosList" Grid.Row="1" SelectionMode="Extended" AllowDrop="True" SelectionChanged="OnVideoSelect" ItemContainerStyle="{StaticResource VideoItem}"
+                         KeyDown="OnVideoKey"
+                         PreviewMouseLeftButtonDown="OnVideosMouseDown" PreviewMouseLeftButtonUp="OnVideosMouseUp" PreviewMouseMove="OnVideosMouseMove"
+                         DragOver="OnVideosDragOver" Drop="OnVideosDrop">
+                    <ListBox.ContextMenu><ContextMenu Opened="OnVideoMenuOpened" Closed="OnVideoMenuClosed"/></ListBox.ContextMenu>
+                </ListBox>
+                <!-- both notes boxes together at the bottom; the caret folds them away so the video list gets the room -->
+                <!-- drag this bar up or down to make the notes taller or shorter (the video list gives or takes the room) -->
+                <GridSplitter x:Name="NotesSplitter" Grid.Row="2" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Center" ResizeDirection="Rows"
+                              ResizeBehavior="PreviousAndNext" Background="Transparent" Cursor="SizeNS" ToolTip="Drag to resize the notes"/>
+                <local:BevelFrame Grid.Row="3" Kind="Raised" Fill="{DynamicResource PanelBg}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <!-- a slim bar across the top of the notes panel; clicking it folds the panel away (caret down = hide, caret up = show) -->
+                        <Border x:Name="NotesHandle" Height="20" Cursor="Hand" ToolTip="Hide notes" MouseLeftButtonUp="OnNotesToggle">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource RowHoverBg}"/></Trigger></Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock x:Name="NotesCaret" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid x:Name="NotesPanel" Grid.Row="1" Margin="8,0,8,8">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition x:Name="VideoNotesRow" Height="0"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,2">
+                                <TextBlock x:Name="NotesLabel" Text="Playlist Notes" Opacity="0.75" VerticalAlignment="Center"/>
+                                <Button x:Name="SaveNotesBtn" Style="{StaticResource FlatButton}" HorizontalAlignment="Right" Width="26" Height="22" Padding="0" Click="OnSaveNotes" ToolTip="Save Playlist Notes">
+                                    <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Button>
+                            </Grid>
+                            <TextBox x:Name="NotesBox" Grid.Row="1" MinHeight="28" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" TextChanged="OnNotesChanged" IsEnabled="False"/>
+                            <Grid x:Name="VideoNotesHeader" Grid.Row="2" Margin="0,6,0,2" Visibility="Collapsed">
+                                <TextBlock x:Name="VideoNotesLabel" Text="Video Notes" Opacity="0.75" VerticalAlignment="Center"/>
+                                <Button x:Name="SaveVideoNotesBtn" Style="{StaticResource FlatButton}" HorizontalAlignment="Right" Width="26" Height="22" Padding="0" Click="OnSaveNotes" ToolTip="Save Video Notes">
+                                    <TextBlock Text="&#xE74E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Button>
+                            </Grid>
+                            <TextBox x:Name="VideoNotesBox" Grid.Row="3" Visibility="Collapsed" MinHeight="28" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" TextChanged="OnVideoNotesChanged" IsEnabled="False"/>
+                        </Grid>
+                    </Grid>
+                </local:BevelFrame>
+              </Grid>
+            </Grid>
+            <GridSplitter Grid.Column="3" Width="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+
+            <!-- browser -->
+            <local:BevelFrame Grid.Column="4" Kind="Sunken" Fill="{DynamicResource DesktopBg}">
+                <wv2:WebView2 x:Name="Web"/>
+            </local:BevelFrame>
+        </Grid>
+
+        <!-- status bar -->
+        <local:BevelFrame Grid.Row="2" Kind="Sunken" Fill="{DynamicResource WindowBg}">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <!-- running total of what the list on the left shows; the loading / status messages sit to the right of it -->
+                <TextBlock x:Name="CountsText" Margin="6,2,0,2" FontWeight="SemiBold" MinWidth="300"/>
+                <TextBlock x:Name="StatusText" Grid.Column="1" Margin="28,2,6,2" TextTrimming="CharacterEllipsis"/>
+                <!-- YouTube API credits spent today by this app (see ApiUsage.cs) -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,8,0">
+                    <!-- small "?" : a short explanation of what API credits are -->
+                    <Button x:Name="QuotaHelpBtn" Content="?" Width="18" Height="18" MinHeight="0" Padding="0" Margin="0,0,6,0" FontSize="11" FontWeight="Bold"
+                            Click="OnQuotaHelp" ToolTip="What are API credits?"/>
+                    <TextBlock x:Name="QuotaText" VerticalAlignment="Center" Opacity="0.85"
+                               ToolTip="YouTube API credits (quota units) this app has spent today. A read costs 1, any change costs 50. Google's daily limit resets at midnight Pacific time."/>
+                </StackPanel>
+            </Grid>
+        </local:BevelFrame>
+    </Grid>
+</local:ThemedWindow>

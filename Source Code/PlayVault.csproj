@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PlayVault: a YouTube desktop app. A browser (Chromium through WebView2) shows youtube.com; next to it sits your own library of
+       folders, playlists, pinned dashboard and notes, kept in the app and synced with your YouTube playlists through the YouTube Data API.
+       Build (from this folder):  dotnet build -c Release -o "..\App"      Run: ..\App\PlayVault.exe -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PlayVault</AssemblyName>
+    <RootNamespace>PlayVault</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>App Icon.ico</ApplicationIcon>      <!-- the exe's icon: Explorer, the taskbar, pinned shortcuts -->    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CS1998;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- retired themes (Windows 98, Japan): files still in the folder but no longer part of the app -->
+    <Page Remove="Themes\Win98.xaml" />
+    <Page Remove="Themes\Japan.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Grab Hand.cur" />                 <!-- the open-hand pointer shown over the drag grips -->
+    <Resource Include="App Icon.ico" />                 <!-- also embedded for the window's title bar / taskbar icon -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>

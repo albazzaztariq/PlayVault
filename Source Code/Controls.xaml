@@ -1,0 +1,520 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:PlayVault"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <!-- Templates for every control the app uses. They contain no colours of their own: everything is a DynamicResource from the active theme file
+         (Themes\*.xaml), so switching theme restyles the whole app while it runs. -->
+
+    <!-- ===== window frame ===== -->
+    <!-- Minimize / maximize / close: tall, wide, flush with the top-right corner like Chrome's (a thin line icon, a tint on hover, red for close) -->
+    <!-- Size, font and glyphs come from the theme (CaptionBtnW/H, CaptionFont, CapMin ...): Chrome-style flat buttons in most themes, and in Windows 95
+         small grey raised square boxes with Marlett glyphs (a BevelFrame is shown instead of the flat Border: see CaptionBevelVisibility). -->
+    <Style x:Key="CaptionButton" TargetType="Button">
+        <Setter Property="Width" Value="{DynamicResource CaptionBtnW}"/>
+        <Setter Property="Height" Value="{DynamicResource CaptionBtnH}"/>
+        <Setter Property="Margin" Value="{DynamicResource CaptionBtnMargin}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource CaptionFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource CaptionFontSize}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <!-- flat look (Modern, Terminal) or, when the theme gives it a fill, corners and an outline, rounded blue squares in Windows XP -->
+                        <Border x:Name="F" Background="{DynamicResource CaptionBtnBg}" CornerRadius="{DynamicResource CaptionCorner}" BorderBrush="{DynamicResource CaptionBorder}"
+                                BorderThickness="{DynamicResource CaptionBorderThick}" Visibility="{DynamicResource CaptionFlatVisibility}"/>
+                        <local:BevelFrame x:Name="BV" Kind="Raised" Fill="{DynamicResource ButtonBg}" Visibility="{DynamicResource CaptionBevelVisibility}"/>
+                        <ContentPresenter x:Name="C" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource CaptionBtnFg}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Background" Value="{DynamicResource CaptionHoverBg}"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="F" Property="Opacity" Value="0.8"/>
+                            <Setter TargetName="BV" Property="Kind" Value="Sunken"/>
+                            <Setter TargetName="C" Property="Margin" Value="1,1,0,0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Setter Property="Margin" Value="{DynamicResource CaptionCloseGap}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="F" Background="{DynamicResource CaptionCloseBg}" CornerRadius="{DynamicResource CaptionCorner}" BorderBrush="{DynamicResource CaptionBorder}"
+                                BorderThickness="{DynamicResource CaptionBorderThick}" Visibility="{DynamicResource CaptionFlatVisibility}"/>
+                        <local:BevelFrame x:Name="BV" Kind="Raised" Fill="{DynamicResource ButtonBg}" Visibility="{DynamicResource CaptionBevelVisibility}"/>
+                        <ContentPresenter x:Name="C" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource CaptionBtnFg}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="F" Property="Background" Value="{DynamicResource CaptionCloseHoverBg}"/>
+                            <Setter TargetName="C" Property="TextElement.Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="F" Property="Opacity" Value="0.8"/>
+                            <Setter TargetName="BV" Property="Kind" Value="Sunken"/>
+                            <Setter TargetName="C" Property="Margin" Value="1,1,0,0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:ThemedWindow}">
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="Background" Value="{DynamicResource WindowBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMain}"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="shell:WindowChrome.WindowChrome">
+            <Setter.Value>
+                <shell:WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:ThemedWindow}">
+                    <Border Margin="{TemplateBinding Inset}">
+                        <local:BevelFrame Kind="Raised" Fill="{DynamicResource WindowBg}" Radius="0">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Height="32" Background="{DynamicResource TitleBg}">
+                                    <Image Source="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           Margin="8,0,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <TextBlock VerticalAlignment="Center" Margin="34,0,150,0" Foreground="{DynamicResource TitleFg}" FontFamily="{DynamicResource TitleFontFamily}"
+                                               FontSize="{DynamicResource TitleFontSize}" FontWeight="{DynamicResource TitleFontWeight}" Effect="{DynamicResource TitleEffect}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{DynamicResource TitlePrefix}"/><Run Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="{DynamicResource CaptionPad}">
+                                        <Button x:Name="MinBtn" Style="{StaticResource CaptionButton}" Content="{DynamicResource CapMin}" ToolTip="Minimize"
+                                                Command="{x:Static SystemCommands.MinimizeWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionButton}" Content="{DynamicResource CapMax}" ToolTip="Maximize"
+                                                Command="{x:Static SystemCommands.MaximizeWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        <Button x:Name="RestoreBtn" Style="{StaticResource CaptionButton}" Content="{DynamicResource CapRestore}" ToolTip="Restore" Visibility="Collapsed"
+                                                Command="{x:Static SystemCommands.RestoreWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        <Button Style="{StaticResource CloseCaptionButton}" Content="{DynamicResource CapClose}" ToolTip="Close"
+                                                Command="{x:Static SystemCommands.CloseWindowCommand}" CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <AdornerDecorator><ContentPresenter/></AdornerDecorator>
+                            </DockPanel>
+                        </local:BevelFrame>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="MaxBtn" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RestoreBtn" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="ShowMinMax" Value="False">
+                            <Setter TargetName="MinBtn" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="MaxBtn" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="RestoreBtn" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== buttons ===== -->
+    <Style TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="Padding" Value="10,2"/>
+        <Setter Property="MinHeight" Value="23"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="FontWeight" Value="{DynamicResource ButtonWeight}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <local:BevelFrame x:Name="F" Kind="Raised" Fill="{DynamicResource ButtonBg}" Line="{DynamicResource ButtonLine}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <StackPanel x:Name="Lab" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource BtnLeft}"/>
+                                <ContentPresenter RecognizesAccessKey="True"/>
+                                <TextBlock Text="{DynamicResource BtnRight}"/>
+                                <!-- a button that opens a menu carries a small triangle in the themes that draw one (Windows 95) -->
+                                <TextBlock x:Name="Arr" Text="&#x25BE;" Margin="6,0,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Grid>
+                    </local:BevelFrame>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.IsDropdown" Value="True"><Setter TargetName="Arr" Property="Visibility" Value="{DynamicResource DropdownArrowVisibility}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Fill" Value="{DynamicResource HoverBg}"/></Trigger>
+                        <!-- pressed, or its menu is open: sunken, label one pixel down and right (Windows 95; the other themes have no bevel to invert) -->
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="F" Property="Kind" Value="Sunken"/><Setter TargetName="Lab" Property="Margin" Value="{DynamicResource PressShift}"/></Trigger>
+                        <Trigger Property="local:Ui.MenuOpen" Value="True"><Setter TargetName="F" Property="Kind" Value="Sunken"/><Setter TargetName="Lab" Property="Margin" Value="{DynamicResource PressShift}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Muted}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== the "Pin Playlist to Worktree" button: an ordinary button whose colours come from its own theme keys (PinBg / PinHoverBg / PinFg / PinLine),
+         so a theme can give it a filled look of its own (Windows XP: solid Luna blue) ===== -->
+    <Style x:Key="PinButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource PinFg}"/>
+        <Setter Property="Padding" Value="10,2"/>
+        <Setter Property="MinHeight" Value="23"/>
+        <Setter Property="FontWeight" Value="{DynamicResource ButtonWeight}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <local:BevelFrame x:Name="F" Kind="Raised" Fill="{DynamicResource PinBg}" Line="{DynamicResource PinLine}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <StackPanel x:Name="Lab" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource BtnLeft}"/>
+                                <ContentPresenter RecognizesAccessKey="True"/>
+                                <TextBlock Text="{DynamicResource BtnRight}"/>
+                                <TextBlock x:Name="Arr" Text="&#x25BE;" Margin="6,0,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Grid>
+                    </local:BevelFrame>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="local:Ui.IsDropdown" Value="True"><Setter TargetName="Arr" Property="Visibility" Value="{DynamicResource DropdownArrowVisibility}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="F" Property="Fill" Value="{DynamicResource PinHoverBg}"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="F" Property="Kind" Value="Sunken"/><Setter TargetName="Lab" Property="Margin" Value="{DynamicResource PressShift}"/></Trigger>
+                        <Trigger Property="local:Ui.MenuOpen" Value="True"><Setter TargetName="F" Property="Kind" Value="Sunken"/><Setter TargetName="Lab" Property="Margin" Value="{DynamicResource PressShift}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== outlined round-cornered button (back / forward / refresh): an outline that lights up on hover ===== -->
+    <Style x:Key="NavButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="Margin" Value="0,0,5,0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <!-- an outline with round corners in most themes; in Windows 95 (NavBevelVisibility) a square raised box instead -->
+                    <Grid>
+                        <Border x:Name="O" CornerRadius="{DynamicResource NavCorner}" BorderThickness="1.5" BorderBrush="{DynamicResource Line}" Background="Transparent" Visibility="{DynamicResource NavOutlineVisibility}"/>
+                        <local:BevelFrame x:Name="BV" Kind="Raised" Fill="{DynamicResource ButtonBg}" Visibility="{DynamicResource NavBevelVisibility}"/>
+                        <ContentPresenter x:Name="CP" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="O" Property="Background" Value="{DynamicResource HoverBg}"/>
+                            <Setter TargetName="O" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="O" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            <Setter TargetName="BV" Property="Kind" Value="Sunken"/>
+                            <Setter TargetName="CP" Property="Margin" Value="1,1,0,0"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== flat, frameless button (the "Worktree" drop-down header, like UniShell's): hover tint only ===== -->
+    <Style x:Key="FlatButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="Padding" Value="6,3"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="O" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="O" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== combo box (the worktree selector) ===== -->
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="B" Background="Transparent" CornerRadius="3" Margin="1" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource SelectionBg}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource FieldFg}"/>
+        <Setter Property="Padding" Value="7,2,22,2"/>
+        <Setter Property="MinHeight" Value="23"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="T" Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <!-- drawn like the buttons beside it (so the row of controls matches); the outline turns accent on hover / while open, the chevron flips up while open -->
+                                    <local:BevelFrame x:Name="F" Kind="Raised" Fill="{DynamicResource ButtonBg}">
+                                        <Path x:Name="Chev" Data="M0,0 L4,4 L8,0" Width="9" Height="5" HorizontalAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"
+                                              Stroke="{DynamicResource Text}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
+                                        </Path>
+                                    </local:BevelFrame>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="F" Property="Fill" Value="{DynamicResource HoverBg}"/>
+                                            <Setter TargetName="F" Property="Line" Value="{DynamicResource Accent}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="F" Property="Line" Value="{DynamicResource Accent}"/>
+                                            <Setter TargetName="Chev" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleY="-1"/></Setter.Value></Setter>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <!-- the margin leaves room for the soft shadow, which is what lifts the list off the pane behind it -->
+                            <Grid Margin="0,2,10,12" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                <local:BevelFrame Kind="Raised" Fill="{DynamicResource MenuBg}" Line="{DynamicResource Accent}">
+                                    <local:BevelFrame.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.5" Color="Black"/></local:BevelFrame.Effect>
+                                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                        <StackPanel IsItemsHost="True" Margin="3" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </local:BevelFrame>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== text box ===== -->
+    <Style TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource FieldFg}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource FieldFg}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource SelectionBg}"/>
+        <!-- a TextBox pushes ITS OWN scroll-bar settings (default: hidden) into the scroll viewer of its template, so the setting has to be made here -->
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Padding" Value="3,2"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <local:BevelFrame x:Name="F" Kind="Sunken" Fill="{DynamicResource FieldBg}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"/>
+                    </local:BevelFrame>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="F" Property="Line" Value="{DynamicResource Accent}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== scroll bar (vertical only: nothing in this app scrolls sideways) ===== -->
+    <Style x:Key="ScrollPage" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ScrollArrow" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="FontSize" Value="7"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <local:BevelFrame x:Name="F" Kind="Raised" Fill="{DynamicResource ButtonBg}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Text}"/>
+                    </local:BevelFrame>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="F" Property="Kind" Value="Sunken"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ScrollThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb"><local:BevelFrame Kind="Raised" Fill="{DynamicResource ButtonBg}"/></ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="MinWidth" Value="16"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{DynamicResource ScrollTrack}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="16"/><RowDefinition Height="*"/><RowDefinition Height="16"/>
+                        </Grid.RowDefinitions>
+                        <RepeatButton Grid.Row="0" Style="{StaticResource ScrollArrow}" Command="ScrollBar.LineUpCommand" Content="&#x25B2;"/>
+                        <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True"
+                               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
+                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
+                            <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>
+                        </Track>
+                        <RepeatButton Grid.Row="2" Style="{StaticResource ScrollArrow}" Command="ScrollBar.LineDownCommand" Content="&#x25BC;"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ===== lists ===== -->
+    <Style TargetType="ListBox">
+        <Setter Property="Foreground" Value="{DynamicResource FieldFg}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <local:BevelFrame Kind="Sunken" Fill="{DynamicResource FieldBg}">
+                        <ScrollViewer Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="1">
+                            <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </ScrollViewer>
+                    </local:BevelFrame>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="4,2"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="B" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <DockPanel>
+                            <!-- a "> " in front of the selected line, in the themes that want one (Terminal) -->
+                            <TextBlock x:Name="Pfx" DockPanel.Dock="Left" Text="&gt; " Visibility="Collapsed" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            <Setter TargetName="Pfx" Property="Visibility" Value="{DynamicResource SelectPrefixVisibility}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== menus ===== -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="MaxHeight" Value="560"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMain}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <local:BevelFrame Kind="Raised" Fill="{DynamicResource MenuBg}">
+                        <!-- long menus (the "Add this video to..." list of every playlist) scroll with the wheel or the scroll bar -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel IsItemsHost="True" Margin="2" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </ScrollViewer>
+                    </local:BevelFrame>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FontMain}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeMain}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid>
+                        <Border x:Name="B" Background="Transparent" Padding="18,4,24,5" MinHeight="24">
+                            <Grid>
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" Margin="0,0,14,0"/>
+                                <TextBlock x:Name="Arrow" Text="&#x25B8;" HorizontalAlignment="Right" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <!-- a menu item that has items of its own (a folder) opens them in a side menu -->
+                        <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False" PopupAnimation="None"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <local:BevelFrame Kind="Raised" Fill="{DynamicResource MenuBg}" TextElement.Foreground="{DynamicResource Text}"
+                                              TextElement.FontFamily="{DynamicResource FontMain}" TextElement.FontSize="{DynamicResource FontSizeMain}">
+                                <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,0,1">
+                                    <StackPanel IsItemsHost="True" Margin="2,2,2,3" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </ScrollViewer>
+                            </local:BevelFrame>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="True"><Setter TargetName="Arrow" Property="Visibility" Value="Visible"/></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource SelectionBg}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SelectionFg}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Muted}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Separator">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator"><Border Height="1" Margin="2,3" Background="{DynamicResource Line}"/></ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <local:BevelFrame Kind="Raised" Fill="{DynamicResource MenuBg}"><ContentPresenter Margin="4,2"/></local:BevelFrame>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="GridSplitter">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Focusable" Value="False"/>
+    </Style>
+</ResourceDictionary>
