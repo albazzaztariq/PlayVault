@@ -22,6 +22,10 @@ Local folders, playlists and notes work right away. To sync and edit your real Y
 
 Changes made in the app (add, remove, move, reorder) are applied to YouTube too for synced playlists. Reading costs 1 credit per request and each change costs 50, against Google's default of 10,000 credits a day, which resets at midnight Pacific time. Syncing asks for confirmation first.
 
+## Install
+
+Download the installer from the [Releases](https://github.com/albazzaztariq/PlayVault/releases) page and run it. It installs for the current user and does not need administrator rights. The installer is built with Inno Setup 6 by `Installer\Build Installer.ps1` and is only rebuilt when a new release is made.
+
 ## Build and run
 
 Needs Windows 10 or 11, the .NET 8 SDK and the WebView2 Runtime (included with Windows 11).

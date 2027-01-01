@@ -1,5 +1,7 @@
 # build output
 App/
+Installer/Staging/
+Installer/Output/
 Source Code/bin/
 Source Code/obj/
 *_wpftmp.csproj
