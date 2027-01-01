@@ -2,6 +2,8 @@
 
 A Windows desktop app for organizing YouTube playlists. The right side is a Chromium browser (WebView2) showing youtube.com, so search, playback and a Premium account work as normal. The left side is your own library of folders and playlists, with notes on playlists and videos.
 
+![PlayVault window: the library tree on the left, the playlist's videos and notes in the middle, and youtube.com on the right](Screenshots/PlayVault.png)
+
 PlayVault is not made by, affiliated with, or endorsed by YouTube or Google. YouTube is a trademark of Google LLC.
 
 ## What it does
